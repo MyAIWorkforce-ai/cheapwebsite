@@ -75,7 +75,7 @@ const FAQS = [
   },
   {
     q: 'How do I get paid as a creator?',
-    a: "Stripe Connect. You connect your own Stripe account once, buyers pay, Stripe routes 80% directly to you at transaction time. We never hold creator funds — no float risk, no payout delay. For creators in countries Stripe doesn't support (India, parts of MENA/LATAM), Wise is an alternative rail with the same 80/20 split.",
+    a: "Stripe Connect. You connect your own Stripe account once, buyers pay, Stripe routes 80% directly to you at transaction time. We never hold creator funds — no float risk, no payout delay. Payouts are Stripe Connect only, so check that your country is on Stripe's supported list before listing.",
   },
 ]
 
@@ -149,7 +149,7 @@ export default async function GrokBotsHubPage() {
           </p>
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <HubCtaLink
-              href="/marketplace?platform=grok+bots"
+              href="/platforms/grok-bots"
               cta="browse"
               className="inline-flex items-center gap-2 bg-brand-gold text-brand-ink font-semibold px-7 py-4 text-[15px] hover:bg-brand-gold-dark transition-colors"
             >
@@ -228,7 +228,7 @@ export default async function GrokBotsHubPage() {
               </h2>
             </div>
             <Link
-              href="/marketplace?platform=grok+bots"
+              href="/platforms/grok-bots"
               className="text-sm border-b border-brand-ink hover:text-brand-gold hover:border-brand-gold pb-0.5"
             >
               See all →
@@ -286,9 +286,9 @@ export default async function GrokBotsHubPage() {
             {NICHE_CHIPS.map((niche) => (
               <Link
                 key={niche}
-                href={`/marketplace?niche=${encodeURIComponent(
-                  niche.toLowerCase().replace(/\s+/g, '-'),
-                )}&platform=grok+bots`}
+                href={`/for/${niche
+                  .toLowerCase()
+                  .replace(/\s+/g, '-')}/grok-bots`}
                 className="inline-flex items-center gap-2 border border-brand-hairline bg-brand-cream-card px-4 py-2.5 text-sm hover:border-brand-gold hover:text-brand-gold transition-colors"
               >
                 {niche}
@@ -391,7 +391,7 @@ export default async function GrokBotsHubPage() {
           </h2>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/marketplace?platform=grok+bots"
+              href="/platforms/grok-bots"
               className="inline-flex items-center gap-2 bg-brand-gold text-brand-ink font-semibold px-7 py-4 text-[15px] hover:bg-brand-gold-dark transition-colors"
             >
               Browse Grok Bots

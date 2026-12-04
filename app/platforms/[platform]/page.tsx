@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { products, toCardProduct } from '@/lib/catalog'
-import { getAllPlatforms, getPlatform } from '@/lib/content'
+import { getAllPlatforms, getPlatform, nicheSlug } from '@/lib/content'
 import ProductCard from '@/components/ProductCard'
 import StructuredData from '@/components/StructuredData'
 import { pageMetadata } from '@/lib/seo'
@@ -20,7 +20,7 @@ export function generateMetadata({
   const pl = getPlatform(params.platform)
   if (!pl) return { title: 'Not found — Skillzy' }
   const matches = products.filter((p) =>
-    p.platformList.some((x) => x.toLowerCase() === pl.slug),
+    p.platformList.some((x) => nicheSlug(x) === pl.slug),
   )
   return pageMetadata({
     title: `${pl.name} Agent Skills, Setups & Templates — Skillzy`,
@@ -48,14 +48,14 @@ export default function PlatformPage({
   if (!pl) notFound()
 
   const matches = products.filter((p) =>
-    p.platformList.some((x) => x.toLowerCase() === pl.slug),
+    p.platformList.some((x) => nicheSlug(x) === pl.slug),
   )
 
   // Field Notes tagged for this platform — builds the platform →
   // post → listing internal-link cluster.
   const platformPosts = getAllPosts()
     .filter((post) =>
-      post.tags.some((t) => t.toLowerCase() === pl.slug),
+      post.tags.some((t) => nicheSlug(t) === pl.slug),
     )
     .slice(0, 3)
 

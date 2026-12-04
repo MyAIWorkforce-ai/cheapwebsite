@@ -54,7 +54,7 @@ export default function ComboPage({
     (p) =>
       p.niche &&
       nicheSlug(p.niche) === n.slug &&
-      p.platformList.some((x) => x.toLowerCase() === pl.slug),
+      p.platformList.some((x) => nicheSlug(x) === pl.slug),
   )
 
   return (

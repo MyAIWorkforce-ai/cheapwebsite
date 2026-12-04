@@ -89,12 +89,12 @@ export default async function CreatorPage({
   if (!creator) notFound()
 
   const items = creator.items
+  const totalReviews = items.reduce((acc, p) => acc + p.ratingCount, 0)
   const avgRating =
-    items.reduce((acc, p) => acc + p.rating * p.ratingCount, 0) /
-    Math.max(
-      1,
-      items.reduce((acc, p) => acc + p.ratingCount, 0),
-    )
+    totalReviews > 0
+      ? items.reduce((acc, p) => acc + p.rating * p.ratingCount, 0) /
+        totalReviews
+      : 0
 
   const handle = creator.handle.replace(/^@/, '')
   return (
@@ -165,7 +165,7 @@ export default async function CreatorPage({
                 className="font-display text-3xl mt-1.5"
                 style={{ letterSpacing: '-0.03em' }}
               >
-                {avgRating.toFixed(1)}
+                {totalReviews > 0 ? avgRating.toFixed(1) : '—'}
               </dd>
             </div>
             <div className="bg-brand-cream-card p-5">

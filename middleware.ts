@@ -1,6 +1,17 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/middleware'
 
+// Slugify matches lib/content.ts::nicheSlug — kept inline here because
+// middleware is a separate bundle and must stay dependency-light.
+function toSlug(s: string): string {
+  return s
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+}
+
 export async function middleware(request: NextRequest) {
   const url = request.nextUrl
 
@@ -12,18 +23,26 @@ export async function middleware(request: NextRequest) {
   }
 
   // 301 the legacy query-string filter URLs to the canonical
-  // programmatic landing pages (SEO scope 2.5).
+  // programmatic landing pages (SEO scope 2.5). Slugify both sides so
+  // multi-word values like "Grok Bots" / "Real Estate" don't land on a
+  // soft-404 like /platforms/grok%20bots.
   if (url.pathname === '/marketplace') {
-    const niche = url.searchParams.get('niche')
-    const platform = url.searchParams.get('platform')
-    if (niche) {
-      return NextResponse.redirect(new URL(`/for/${niche}`, request.url), 301)
+    const nicheRaw = url.searchParams.get('niche')
+    const platformRaw = url.searchParams.get('platform')
+    if (nicheRaw) {
+      const slug = toSlug(nicheRaw)
+      if (slug) {
+        return NextResponse.redirect(new URL(`/for/${slug}`, request.url), 301)
+      }
     }
-    if (platform) {
-      return NextResponse.redirect(
-        new URL(`/platforms/${platform}`, request.url),
-        301,
-      )
+    if (platformRaw) {
+      const slug = toSlug(platformRaw)
+      if (slug) {
+        return NextResponse.redirect(
+          new URL(`/platforms/${slug}`, request.url),
+          301,
+        )
+      }
     }
   }
 

@@ -82,7 +82,18 @@ export default async function MarketplacePage({
       if (!slug.includes(niche) && (p.niche ?? '').toLowerCase() !== niche) return false
     }
     if (platform) {
-      if (!p.platformList.some((pl) => pl.toLowerCase().includes(platform))) return false
+      // Compare slug-to-slug so multi-word platforms (e.g. "Grok Bots",
+      // "Claude Skills") match when a URL arrives as ?platform=grok-bots.
+      // Falls back to the old substring check for forgiveness on partial
+      // matches.
+      const target = platform.toLowerCase().replace(/\s+/g, '-')
+      if (
+        !p.platformList.some((pl) => {
+          const plSlug = pl.toLowerCase().replace(/\s+/g, '-')
+          return plSlug === target || plSlug.includes(target)
+        })
+      )
+        return false
     }
     return true
   })
