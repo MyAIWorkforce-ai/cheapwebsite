@@ -901,7 +901,18 @@ Never: defensive language, exclamation marks > 1, "we strive to."
 ]
 
 // Hand-authored hero listings + the generated seed batch (lib/catalog-seed.ts).
-export const products: Product[] = [...baseProducts, ...seedProducts]
+// Sample/demo listings are UNPUBLISHED from the public catalogue per the
+// 2026-12-04 audit (SKZ-07): a buyer could pay for a seed listing with
+// no real files, and payouts route to placeholder creators with no
+// Stripe account. The data stays in the repo (so a sample can be
+// promoted to a real listing later by flipping its `sample` flag), but
+// nothing user-facing reads it through this export.
+const allProducts: Product[] = [...baseProducts, ...seedProducts]
+export const products: Product[] = allProducts.filter((p) => !p.sample)
+
+// Internal-only access to unfiltered listings (e.g. admin tooling,
+// migration scripts). Public pages should NEVER read this directly.
+export const _allProductsIncludingSamples: Product[] = allProducts
 
 export function getProduct(id: string): Product | undefined {
   return products.find((p) => p.id === id)
