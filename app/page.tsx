@@ -392,14 +392,22 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* GUIDES */}
-      <section className="px-6 lg:px-10 py-20 sm:py-28 border-t border-brand-hairline">
-        <div className="max-w-page mx-auto">
-          <div className="flex items-end justify-between gap-6 mb-12 sm:mb-14 flex-wrap">
-            <div>
-              <h2
-                className="font-display text-4xl sm:text-6xl tracking-tight"
-                style={{ letterSpacing: '-0.03em' }}
+      {/* GUIDES — only renders when we have at least 3 to fill the
+          two-column shelf cleanly. shelfFor() returns a best-effort
+          list that can come back short (or empty) once sample
+          listings are unpublished and real Guides haven't filled in
+          yet. Skipping the whole section is nicer than stubbing
+          placeholder cards, and it's what was crashing the build
+          (NEW-02 from the 2026-12-14 audit — guides[0].featured
+          threw TypeError on prerender). */}
+      {guides.length >= 3 && (
+        <section className="px-6 lg:px-10 py-20 sm:py-28 border-t border-brand-hairline">
+          <div className="max-w-page mx-auto">
+            <div className="flex items-end justify-between gap-6 mb-12 sm:mb-14 flex-wrap">
+              <div>
+                <h2
+                  className="font-display text-4xl sm:text-6xl tracking-tight"
+                  style={{ letterSpacing: '-0.03em' }}
               >
                 Guides.
               </h2>
@@ -426,6 +434,7 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* NICHES — sticker-pill grid */}
       <section className="px-6 lg:px-10 py-20 sm:py-28 border-t border-brand-hairline">

@@ -47,6 +47,21 @@ create policy "profiles_read_all"
   on public.profiles for select
   using (true);
 
+-- Column-level grants cap what the SELECT policy returns to the
+-- public roles. See db/migrations/015-profiles-lock-payout-columns.sql
+-- for the full rationale (NEW-01 from the 2026-12-14 audit:
+-- anon key could read every creator's Wise / Stripe payout details).
+-- Keep this grant list in strict sync with the public columns the
+-- marketplace / creator pages read. service_role bypasses this.
+revoke select on public.profiles from anon;
+revoke select on public.profiles from authenticated;
+grant select (
+  id, handle, name, bio, avatar_url, created_at, stripe_payouts_enabled
+) on public.profiles to anon;
+grant select (
+  id, handle, name, bio, avatar_url, created_at, stripe_payouts_enabled
+) on public.profiles to authenticated;
+
 drop policy if exists "profiles_owner_update" on public.profiles;
 create policy "profiles_owner_update"
   on public.profiles for update
