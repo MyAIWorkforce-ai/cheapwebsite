@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { getUser } from '@/lib/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { hasSupabase, hasStripe } from '@/lib/env'
 import { getStripe } from '@/lib/stripe'
 import ConnectButton from './ConnectButton'
@@ -41,7 +41,12 @@ const DAY_MS = 24 * 60 * 60 * 1000
 async function getPayoutProfile(userId: string): Promise<ProfileRow | null> {
   if (!hasSupabase) return null
   try {
-    const supabase = createClient()
+    // Service-role read: payout columns (stripe_account_id + wise_*)
+    // were locked down to anon/authenticated roles by
+    // db/migrations/015-profiles-lock-payout-columns.sql. userId is
+    // sourced from the signed-in session upstream, so we're still
+    // scoped to the owner's own row.
+    const supabase = createServiceClient()
     const { data } = await supabase
       .from('profiles')
       .select(

@@ -4,7 +4,7 @@ import AffiliatePanel from '@/components/AffiliatePanel'
 import AddToHomeScreenPrompt from '@/components/AddToHomeScreenPrompt'
 import AddToHomeLink from '@/components/AddToHomeLink'
 import { getUser, claimOrphanPurchases } from '@/lib/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { hasSupabase, isAdminEmail } from '@/lib/env'
 import { affiliateSummary } from '@/lib/affiliate'
 
@@ -174,7 +174,7 @@ async function loadSeller(userId: string): Promise<{
     .eq('creator_id', userId)
     .order('created_at', { ascending: false })
 
-  const { data: profileRow } = await supabase
+  const { data: profileRow } = await createServiceClient()
     .from('profiles')
     .select('stripe_account_id, stripe_payouts_enabled, payout_method')
     .eq('id', userId)

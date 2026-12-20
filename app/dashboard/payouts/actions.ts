@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { getUser } from '@/lib/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createServiceClient } from '@/lib/supabase/server'
 import { hasSupabase } from '@/lib/env'
 
 export type DisconnectState = { error?: string; info?: string }
@@ -22,7 +22,7 @@ export async function disconnectStripe(): Promise<DisconnectState> {
   if (!user) return { error: 'Sign in first.' }
 
   try {
-    const supabase = createClient()
+    const supabase = createServiceClient()
     const { error } = await supabase
       .from('profiles')
       .update({ stripe_account_id: null, stripe_payouts_enabled: false })
@@ -96,7 +96,7 @@ export async function saveWiseDetails(
   if (bankOther) details.other = bankOther
 
   try {
-    const supabase = createClient()
+    const supabase = createServiceClient()
     const { error } = await supabase
       .from('profiles')
       .update({
@@ -140,7 +140,7 @@ export async function disconnectWise(): Promise<WiseSetupState> {
   if (!user) return { error: 'Sign in first.' }
 
   try {
-    const supabase = createClient()
+    const supabase = createServiceClient()
     const { error } = await supabase
       .from('profiles')
       .update({
