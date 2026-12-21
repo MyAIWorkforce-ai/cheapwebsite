@@ -34,8 +34,7 @@ const DEFAULT_NOTIFY: Record<string, string> = {
   NOTIFY_EMAIL_SIGNUP: 'hi@skillzy.ai',
   NOTIFY_EMAIL_LISTING: 'hi@skillzy.ai',
 }
-// Exported so other founder-alert emails (e.g. the nightly Wise cron
-// report in wise-cron-report.tsx) can route through the same typed
+// Exported so other founder-alert emails can route through the same typed
 // fallback chain instead of hard-coding their destination address.
 export function notifyTo(specificEnvKey?: string) {
   if (specificEnvKey) {

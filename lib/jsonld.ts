@@ -22,7 +22,7 @@ export function organizationLd() {
       name: 'Worldwide',
     },
     // Serving creators + buyers globally in every country Stripe
-    // Connect + Wise together can reach.
+    // Connect reaches.
     knowsAbout: [
       'AI agents',
       'AI agent skills',

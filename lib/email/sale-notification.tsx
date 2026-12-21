@@ -14,18 +14,13 @@ type Args = {
   // email shows.
   //   'stripe' — Stripe Connect destination charge already split the
   //              80% into the creator's Stripe. Standard cha-ching copy.
-  //   'wise'   — Amount is queued against their Wise balance; the
-  //              nightly cron sends it once the balance crosses $50 USD.
   //   'none'   — No payout method set at sale time. Cha-ching still,
-  //              but with a light invite-forward to set up payouts so
+  //              but with a light invite-forward to connect Stripe so
   //              the NEXT sale reaches them.
-  payoutMethod?: 'stripe' | 'wise' | 'none'
+  payoutMethod?: 'stripe' | 'none'
   // Kept for backwards compatibility with older callsites. When
   // present overrides payoutMethod (true → 'stripe', false → 'none').
   payoutsConnected?: boolean
-  // Wise creators see the running pending balance in the email so they
-  // know how close they are to the $50 payout threshold.
-  pendingWiseBalanceCents?: number
 }
 
 let cached: Resend | null = null
@@ -47,7 +42,6 @@ export async function sendSaleNotification({
   orderId,
   payoutMethod,
   payoutsConnected,
-  pendingWiseBalanceCents = 0,
 }: Args) {
   if (!hasResend) return { skipped: true as const }
 
@@ -59,7 +53,7 @@ export async function sendSaleNotification({
   // Resolve the effective payout method. Legacy callers pass
   // payoutsConnected only; new callers pass payoutMethod directly. If
   // both are absent we default to 'stripe' (matches historic behaviour).
-  const method: 'stripe' | 'wise' | 'none' =
+  const method: 'stripe' | 'none' =
     payoutMethod ??
     (payoutsConnected === false
       ? 'none'
@@ -79,9 +73,7 @@ export async function sendSaleNotification({
   const subject =
     method === 'stripe'
       ? `You just sold "${title}" on Skillzy`
-      : method === 'wise'
-        ? `You just sold "${title}" — queued for your Wise payout`
-        : `🎉 Your listing sold — set up payouts to receive it`
+      : `🎉 Your listing sold — connect Stripe to receive it`
 
   const body =
     method === 'stripe'
@@ -110,41 +102,7 @@ export async function sendSaleNotification({
         Check payout status on <a href="${payouts}" style="color:#0F1729;">Payouts</a>.
         Your live listing: <a href="${listing}" style="color:#0F1729;">${listing.replace(site + '/', '/')}</a>.
       </p>`
-      : method === 'wise'
-        ? `
-      <p style="font-family:monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#C19E50;margin:0;">Cha-ching</p>
-      <h1 style="font-size:34px;line-height:1.1;letter-spacing:-0.02em;margin:14px 0 0;">You just made a sale.</h1>
-      <p style="font-size:16px;color:#5F6B7E;margin:18px 0 0;">
-        Someone bought <strong>${title}</strong>. Their files are on the way; your 80% has been queued against your Wise payout balance.
-      </p>
-
-      <div style="margin:28px 0;padding:18px;background:#fff;border:1px solid #CCD2DD;">
-        <table style="width:100%;border-collapse:collapse;font-family:Georgia,'Times New Roman',serif;font-size:15px;">
-          <tr><td style="padding:6px 0;color:#5F6B7E;">Sale total</td><td style="padding:6px 0;text-align:right;">${money(amountCents)}</td></tr>
-          <tr><td style="padding:6px 0;color:#5F6B7E;">Skillzy 20%</td><td style="padding:6px 0;text-align:right;">${money(amountCents - payoutCents)}</td></tr>
-          <tr><td style="padding:10px 0 6px;color:#0F1729;font-weight:bold;border-top:1px solid #CCD2DD;">Your 80%</td><td style="padding:10px 0 6px;text-align:right;color:#C19E50;font-weight:bold;border-top:1px solid #CCD2DD;">${money(payoutCents)}</td></tr>
-          ${
-            pendingWiseBalanceCents > 0
-              ? `<tr><td style="padding:6px 0;color:#5F6B7E;font-size:13px;">Pending balance</td><td style="padding:6px 0;text-align:right;font-size:13px;color:#5F6B7E;">${money(pendingWiseBalanceCents)}</td></tr>`
-              : ''
-          }
-          <tr><td style="padding:6px 0;color:#5F6B7E;font-size:13px;">Order</td><td style="padding:6px 0;text-align:right;font-family:monospace;font-size:13px;color:#5F6B7E;">${orderId}</td></tr>
-        </table>
-      </div>
-
-      <p style="font-size:15px;color:#0F1729;margin:24px 0 0;line-height:1.55;">
-        Payouts arrive in your Wise account within a few business days.
-      </p>
-
-      <p style="font-size:16px;color:#0F1729;margin:24px 0 0;">
-        <a href="${dashboard}" style="display:inline-block;background:#C19E50;color:#0F1729;font-weight:bold;text-decoration:none;padding:14px 22px;font-family:Georgia,'Times New Roman',serif;">Open your dashboard →</a>
-      </p>
-
-      <p style="font-size:14px;color:#5F6B7E;margin:24px 0 0;line-height:1.55;">
-        Update your Wise details on <a href="${payouts}" style="color:#0F1729;">Payouts</a>.
-        Your live listing: <a href="${listing}" style="color:#0F1729;">${listing.replace(site + '/', '/')}</a>.
-      </p>`
-        : `
+      : `
       <p style="font-family:monospace;font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:#C19E50;margin:0;">Your first sale</p>
       <h1 style="font-size:34px;line-height:1.1;letter-spacing:-0.02em;margin:14px 0 0;">🎉 Someone just bought your listing.</h1>
       <p style="font-size:16px;color:#5F6B7E;margin:18px 0 0;">
@@ -153,13 +111,13 @@ export async function sendSaleNotification({
 
       <div style="margin:28px 0;padding:18px;background:#fff;border:1px solid #CCD2DD;">
         <p style="margin:0;font-size:15px;color:#0F1729;line-height:1.55;">
-          <strong>Set up payouts to start receiving sales.</strong><br/>
-          Two options: <strong>Stripe Connect</strong> (US, UK, AU, EU + 40 more) or <strong>Wise</strong> (India, Nigeria, LatAm + ~115 more). Either way you get <strong style="color:#C19E50;">80% (${money(wouldHaveEarned)})</strong> from a sale like this.
+          <strong>Connect Stripe to start receiving sales.</strong><br/>
+          Stripe Connect routes 80% of every sale (<strong style="color:#C19E50;">${money(wouldHaveEarned)}</strong> on a sale like this) straight to your bank. Available in the US, UK, AU, EU, and 40+ other countries.
         </p>
       </div>
 
       <p style="font-size:16px;color:#0F1729;margin:24px 0 0;">
-        <a href="${payouts}" style="display:inline-block;background:#C19E50;color:#0F1729;font-weight:bold;text-decoration:none;padding:14px 22px;font-family:Georgia,'Times New Roman',serif;">Set up payouts →</a>
+        <a href="${payouts}" style="display:inline-block;background:#C19E50;color:#0F1729;font-weight:bold;text-decoration:none;padding:14px 22px;font-family:Georgia,'Times New Roman',serif;">Connect Stripe →</a>
       </p>
 
       <p style="font-size:13px;color:#5F6B7E;margin:24px 0 0;line-height:1.55;">
@@ -194,31 +152,13 @@ Dashboard: ${dashboard}
 Payouts: ${payouts}
 Listing: ${listing}
 `
-      : method === 'wise'
-        ? `You just sold "${title}" on Skillzy.
+      : `Your listing "${title}" just sold for ${money(amountCents)} — real money, real demand.
 
-Sale total: ${money(amountCents)}
-Skillzy 20%: ${money(amountCents - payoutCents)}
-Your 80% (queued for Wise): ${money(payoutCents)}${
-            pendingWiseBalanceCents > 0
-              ? `\nPending balance: ${money(pendingWiseBalanceCents)}`
-              : ''
-          }
-Order: ${orderId}
+Connect Stripe to start receiving sales. Stripe Connect routes 80% of every sale (${money(wouldHaveEarned)} on a sale like this) straight to your bank. Available in the US, UK, AU, EU, and 40+ other countries.
 
-Payouts arrive in your Wise account within a few business days.
+Connect Stripe: ${payouts}
 
-Dashboard: ${dashboard}
-Wise details: ${payouts}
-Listing: ${listing}
-`
-        : `Your listing "${title}" just sold for ${money(amountCents)} — real money, real demand.
-
-Set up payouts to start receiving sales. Two options: Stripe Connect (US, UK, AU, EU + more) or Wise (India, Nigeria, LatAm + ~115 more countries). Either way you get 80% (${money(wouldHaveEarned)}) from a sale like this.
-
-Set up: ${payouts}
-
-Takes about 2 minutes. Skillzy doesn't process payouts retroactively, so the sooner you're set up, the sooner sales land.
+Takes about 2 minutes. Skillzy doesn't process payouts retroactively, so the sooner you're connected, the sooner sales land.
 
 Order: ${orderId}
 Listing: ${listing}

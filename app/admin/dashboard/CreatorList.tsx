@@ -15,11 +15,8 @@ type CreatorRow = {
   connected: boolean
   // Which payout rail this creator is on:
   //   'stripe' — Stripe Connect enabled (payouts route via destination charge)
-  //   'wise'   — Wise Business API (payouts route via nightly cron)
-  //   'none'   — no payout method set (sales collect on the platform per §6)
-  // Kept as a distinct field from `connected` so a creator on Wise
-  // isn't mislabeled "no payout" just because Stripe isn't linked.
-  payoutMethod: 'stripe' | 'wise' | 'none'
+  //   'none'   — not connected (sales collect on the platform per §6)
+  payoutMethod: 'stripe' | 'none'
 }
 
 // Two views over the same roster:
@@ -81,11 +78,8 @@ export default function CreatorList({
               className="py-3 flex items-baseline justify-between gap-4"
             >
               <span className="min-w-0 flex items-center gap-2">
-                {/* Payout-method badge — instantly scannable which rail
-                    each creator is on. Stripe = gold (Skillzy default),
-                    Wise = navy (international), None = outlined (not
-                    payout-ready). Using text labels so it stays
-                    readable in mono-typography contexts. */}
+                {/* Payout-method badge — Stripe = gold (connected),
+                    None = outlined (not payout-ready). */}
                 <PayoutBadge method={c.payoutMethod} />
                 <span className="min-w-0 flex-1">
                   <Link
@@ -113,17 +107,12 @@ export default function CreatorList({
   )
 }
 
-function PayoutBadge({ method }: { method: 'stripe' | 'wise' | 'none' }) {
+function PayoutBadge({ method }: { method: 'stripe' | 'none' }) {
   const config = {
     stripe: {
       label: 'STRIPE',
       title: 'Stripe Connect — payouts route via destination charge',
       className: 'bg-brand-gold border-brand-gold text-brand-ink',
-    },
-    wise: {
-      label: 'WISE',
-      title: 'Wise — international rail, payouts fired by nightly cron',
-      className: 'bg-brand-navy border-brand-navy text-brand-cream',
     },
     none: {
       label: '—',
