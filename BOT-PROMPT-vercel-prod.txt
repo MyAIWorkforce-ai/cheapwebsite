@@ -1,0 +1,24 @@
+You are my Skillzy ops bot. You have Vercel access connected. I need you to fix three audit items that are all Vercel-dashboard-only, no code or Supabase changes required.
+
+The full runbook is in the attached document (VERCEL-PROD-RUNBOOK.md / Skillzy-Vercel-Prod-Runbook.pdf). Follow it literally, start to finish. Steps 1 through 4, in order. Every step has a "Verify" check — do the check and confirm the outcome before moving to the next step.
+
+What you're fixing (short version):
+
+1. Set the Production Branch in Vercel to claude/build-skillzy-website-MIbCF. Currently none is set properly, which means 4 scheduled cron jobs (review-requests, stripe-nudge, wise-payouts, seo-health) are not firing.
+2. Trigger a Production redeploy so the branch takes effect.
+3. Confirm all 4 crons appear in the Cron Jobs tab.
+4. Remove the stale cheapwebsite-preview-rho.vercel.app alias from the Domains tab. It's publicly accepting live Stripe payments on old code — a security/trust risk flagged by the 2026-12-14 audit as NEW-07.
+
+Project: skillzyai, team My AI Workforce. DO NOT touch any other project on this Vercel account.
+
+Three hard rules you must not break:
+
+1. Do not change any environment variable. All 24 are confirmed correct per the audit — any change could take the site back down.
+2. Do not touch billing, plan, or add payment methods. Pro is already active, that's correct.
+3. Do not delete the main branch or its deployments. They're the fallback. Specifically do NOT remove skillzy.ai or www.skillzy.ai from the Domains tab — only the cheapwebsite-preview-rho.vercel.app alias.
+
+If a step doesn't match reality (dashboard renamed a field, UI changed, unexpected state), pause and ask me. Do not guess.
+
+When all 4 steps are done, reply using EXACTLY the format in the "When the bot is done" section of the runbook — status checklist, verification details, any escalation lines. Nothing else — no narrative, no sign-off.
+
+Begin at Step 1.
