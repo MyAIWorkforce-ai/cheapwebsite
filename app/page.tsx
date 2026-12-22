@@ -392,40 +392,45 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* GUIDES */}
-      <section className="px-6 lg:px-10 py-20 sm:py-28 border-t border-brand-hairline">
-        <div className="max-w-page mx-auto">
-          <div className="flex items-end justify-between gap-6 mb-12 sm:mb-14 flex-wrap">
-            <div>
-              <h2
-                className="font-display text-4xl sm:text-6xl tracking-tight"
-                style={{ letterSpacing: '-0.03em' }}
+      {/* GUIDES — hidden when the live catalogue has no Guide listings yet
+          (samples don't fill the shelf anymore, so an empty shelf is real). */}
+      {guides.length > 0 && (
+        <section className="px-6 lg:px-10 py-20 sm:py-28 border-t border-brand-hairline">
+          <div className="max-w-page mx-auto">
+            <div className="flex items-end justify-between gap-6 mb-12 sm:mb-14 flex-wrap">
+              <div>
+                <h2
+                  className="font-display text-4xl sm:text-6xl tracking-tight"
+                  style={{ letterSpacing: '-0.03em' }}
+                >
+                  Guides.
+                </h2>
+                <p className="mt-3 text-lg text-brand-muted">
+                  From people who already did it.
+                </p>
+              </div>
+              <Link
+                href="/marketplace?type=guide"
+                className="text-sm border-b border-brand-ink pb-0.5 hover:text-brand-gold hover:border-brand-gold transition-colors"
               >
-                Guides.
-              </h2>
-              <p className="mt-3 text-lg text-brand-muted">
-                From people who already did it.
-              </p>
+                See all guides →
+              </Link>
             </div>
-            <Link
-              href="/marketplace?type=guide"
-              className="text-sm border-b border-brand-ink pb-0.5 hover:text-brand-gold hover:border-brand-gold transition-colors"
-            >
-              See all guides →
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-brand-hairline border border-brand-hairline">
-            <div className="lg:col-span-7">
-              <ProductCard product={guides[0]} variant={guides[0].featured ? 'emerald' : 'cream'} />
-            </div>
-            <div className="lg:col-span-5 grid grid-cols-1 gap-px bg-brand-hairline">
-              <ProductCard product={guides[1]} />
-              <ProductCard product={guides[2]} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-brand-hairline border border-brand-hairline">
+              <div className="lg:col-span-7">
+                <ProductCard product={guides[0]} variant={guides[0].featured ? 'emerald' : 'cream'} />
+              </div>
+              {(guides[1] || guides[2]) && (
+                <div className="lg:col-span-5 grid grid-cols-1 gap-px bg-brand-hairline">
+                  {guides[1] && <ProductCard product={guides[1]} />}
+                  {guides[2] && <ProductCard product={guides[2]} />}
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* NICHES — sticker-pill grid */}
       <section className="px-6 lg:px-10 py-20 sm:py-28 border-t border-brand-hairline">
